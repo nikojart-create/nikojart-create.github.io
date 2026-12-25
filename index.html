@@ -398,8 +398,9 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeView(); });
 // a click, not the end of a pan or rotate
 let down = null;
 renderer.domElement.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
-renderer.domElement.addEventListener('pointerup', e => {
-  if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return;
+// open on 'click', not 'pointerup': on a phone the click that follows would land on the full view and close it
+renderer.domElement.addEventListener('click', e => {
+  if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12) return;   // fingers wobble a little
   const p = paintingAt(e);
   if (p) openView(p);
 });
