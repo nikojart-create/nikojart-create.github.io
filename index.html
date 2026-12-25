@@ -1,419 +1,273 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>nikoJart</title>
-<style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #e6e6e6; font-family: system-ui, Segoe UI, Helvetica, Arial, sans-serif; }
-  canvas { display: block; touch-action: none; }
-  h1 { position: fixed; top: 16px; left: 20px; margin: 0; font-size: 20px; font-weight: normal; color: #222; }
-  #status { position: fixed; bottom: 14px; left: 20px; right: 20px; font-size: 14px; color: #444; }
-
-  /* full view of a painting, opened by clicking it */
-  #view { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
-          gap: 18px; padding: 56px 16px 28px; box-sizing: border-box; background: rgba(20, 20, 20, 0.94); cursor: zoom-out; }
-  #view.open { display: flex; }
-  #view img { max-width: 100%; max-height: calc(100% - 90px); object-fit: contain; box-shadow: 0 8px 40px rgba(0,0,0,0.5); }
-  #view .caption { text-align: center; color: #eee; line-height: 1.5; }
-  #view .title { font-size: 22px; }
-  #view .details { font-size: 15px; color: #bbb; }
-  #view button { position: absolute; top: 12px; right: 16px; border: 0; background: none; color: #eee;
-                 font: 34px/1 system-ui, Segoe UI, Helvetica, Arial, sans-serif; cursor: pointer; padding: 6px 10px; }
-</style>
-<script type="importmap">
-{ "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
-} }
-</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>nikoJart — Nikola Milanović, painter, Belgrade</title>
+  <meta name="description" content="Figurative paintings and drawings by Nikola Milanović, a painter based in Belgrade: oil on canvas, chalk and acrylic on paper. Originals and commissions by enquiry.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="nikoJart — Nikola Milanović, painter, Belgrade">
+  <meta property="og:description" content="Figurative paintings and drawings in oil and chalk by Nikola Milanović, Belgrade.">
+  <meta property="og:image" content="images/works/checkmate-800.jpg">
+  <link rel="icon" href="images/site/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Person","name":"Nikola Milanović","alternateName":"nikoJart","jobTitle":"Painter","birthDate":"1977","homeLocation":{"@type":"Place","name":"Belgrade, Serbia"},"alumniOf":"Faculty of Fine Arts, Belgrade","sameAs":["https://www.instagram.com/nikojart.paintings/","https://www.facebook.com/profile.php?id=61595013456797","https://www.pinterest.com/nikolamilanovicnikojart/","https://www.threads.com/@nikojart.paintings","https://www.tiktok.com/@nikojart","https://x.com/nikojartart","https://www.linkedin.com/in/nikola-milanovic-5652b8442/"]}
+  </script>
 </head>
 <body>
-<h1>nikoJart</h1>
-<div id="status">Loading…</div>
-<div id="view" role="dialog" aria-modal="true" aria-labelledby="view-title">
-  <button type="button" aria-label="Close">×</button>
-  <img alt="">
-  <div class="caption">
-    <div class="title" id="view-title"></div>
-    <div class="details"></div>
-  </div>
-</div>
-<script type="module">
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+  <a class="skip" href="#paintings">Skip to the works</a>
+  <header class="site-header">
+    <a class="wordmark" href="#top" aria-label="nikoJart, home">niko<span>J</span>art</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#paintings">Paintings</a></li>
+        <li><a href="#paper">Works on paper</a></li>
+        <li><a href="#statement">Statement</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
 
-// ---- ADD ROOMS HERE: one line per exported room ----
-const ROOMS = [
-  'rooms/room-01.glb',
-  'rooms/room-02.glb',
-  'rooms/room-03.glb',
-  'rooms/room-04.glb',
-  'rooms/room-05.glb',
-  'rooms/room-06.glb',
-  'rooms/room-07.glb',
-];
+  <main id="top">
+    <section class="intro">
+      <h1>Nikola Milanović</h1>
+      <p class="lede">Figurative paintings and drawings in oil on canvas and chalk on paper. Belgrade.</p>
+    </section>
 
-// ---- PAINTINGS: one entry per room's painting object (R01_Painting, R02_Painting, ...) ----
-// Details come from the catalogue in nikola-milanovic/index.html.
-const PAINTINGS = {
-  R01_Painting: { title: 'checkmate', technique: 'chalk on paper', size: '140 × 140 cm', year: 1999, image: 'paintings/sahmat.gif' },
-  R02_Painting: { title: 'Nada', technique: 'chalk on paper', size: '140 × 140 cm', year: 1999, image: 'paintings/nada.gif' },
-  R03_Painting: { title: 'yellow', technique: 'chalk on paper', size: '131 × 99 cm', year: 1999, image: 'paintings/zuta.gif' },
-  R04_Painting: { title: 'Kosta', technique: 'chalk on paper', size: '121 × 99 cm', year: 2000, image: 'paintings/kosta.gif' },
-  R05_Painting: { title: 'Vatroslav', technique: 'chalk on paper', size: '174 × 124 cm', year: 2000, image: 'paintings/vatroslav.gif' },
-  R06_Painting: { title: 'Mina', technique: 'chalk on paper', size: '240 × 179 cm', year: 2001, image: 'paintings/mina.gif' },
-  R07_Painting: { title: 'rest', technique: 'acrylic on paper', size: '240 × 179 cm', year: 2002, image: 'paintings/odmor.gif' },
-};
+    <section class="works" id="paintings" aria-labelledby="paintings-h">
+      <div class="section-head">
+        <h2 id="paintings-h">Paintings</h2>
+        <p>Oil on canvas, 2003–2010.</p>
+      </div>
+      <div class="grid">
+        <figure class="work">
+          <a href="images/works/dont-let-go.jpg" class="work-link" data-title="Don&#x27;t let go" data-caption="oil on canvas, 176 × 122 cm, 2010">
+            <img src="images/works/dont-let-go.jpg" width="960" height="680" loading="lazy" decoding="async"
+                 alt="Don&#x27;t let go, oil on canvas, 2010, by Nikola Milanović">
+          </a>
+          <figcaption><span class="title">Don&#x27;t let go</span> <span class="meta">oil on canvas, 176 × 122 cm, 2010</span></figcaption>
+        </figure>
+        <figure class="work">
+          <a href="images/works/periscope.jpg" class="work-link" data-title="periscope" data-caption="oil on canvas, 100 × 100 cm, 2009">
+            <img src="images/works/periscope.jpg" width="650" height="650" loading="lazy" decoding="async"
+                 alt="periscope, oil on canvas, 2009, by Nikola Milanović">
+          </a>
+          <figcaption><span class="title">periscope</span> <span class="meta">oil on canvas, 100 × 100 cm, 2009</span></figcaption>
+        </figure>
+        <figure class="work">
+          <a href="images/works/merak-inat-bedak.jpg" class="work-link" data-title="Merak Inat Bedak" data-caption="combined technique, three panels, each 107 × 157 cm, 2009">
+            <img src="images/works/merak-inat-bedak.jpg" width="1000" height="495" loading="lazy" decoding="async"
+                 alt="Merak Inat Bedak, combined technique, 2009, by Nikola Milanović">
+          </a>
+          <figcaption><span class="title">Merak Inat Bedak</span> <span class="meta">combined technique, three panels, each 107 × 157 cm, 2009</span></figcaption>
+        </figure>
+        <figure class="work">
+          <a href="images/works/room.jpg" class="work-link" data-title="room" data-caption="oil on canvas, 80 × 60 cm, 2006">
+            <img src="images/works/room.jpg" width="512" height="683" loading="lazy" decoding="async"
+                 alt="room, oil on canvas, 2006, by Nikola Milanović">
+          </a>
+          <figcaption><span class="title">room</span> <span class="meta">oil on canvas, 80 × 60 cm, 2006</span></figcaption>
+        </figure>
+        <figure class="work">
+          <a href="images/works/evening.jpg" class="work-link" data-title="evening" data-caption="oil on canvas, 190 × 170 cm, 2005">
+            <img src="images/works/evening.jpg" width="750" height="671" loading="lazy" decoding="async"
+                 alt="evening, oil on canvas, 2005, by Nikola Milanović">
+          </a>
+          <figcaption><span class="title">evening</span> <span class="meta">oil on canvas, 190 × 170 cm, 2005</span></figcaption>
+        </figure>
+        <figure class="work">
+          <a href="images/works/morning.jpg" class="work-link" data-title="morning" data-caption="oil on canvas, 190 × 170 cm, 2005">
+            <img src="images/works/morning.jpg" width="763" height="683" loading="lazy" decoding="async"
+                 alt="morning, oil on canvas, 2005, by Nikola Milanović">
+          </a>
+          <figcaption><span class="title">morning</span> <span class="meta">oil on canvas, 190 × 170 cm, 2005</span></figcaption>
+        </figure>
+        <figure class="work">
+          <a href="images/works/smederevac.jpg" class="work-link" data-title="smederevac" data-caption="oil on canvas, 115 × 85 cm, 2005">
+            <img src="images/works/smederevac.jpg" width="924" height="683" loading="lazy" decoding="async"
+                 alt="smederevac, oil on canvas, 2005, by Nikola Milanović">
+          </a>
+          <figcaption><span class="title">smederevac</span> <span class="meta">oil on canvas, 115 × 85 cm, 2005</span></figcaption>
+        </figure>
+        <figure class="work">
+          <a href="images/works/superman.jpg" class="work-link" data-title="superman" data-caption="oil on canvas, 160 × 130 cm, 2004">
+            <img src="images/works/superman.jpg" width="841" height="683" loading="lazy" decoding="async"
+                 alt="superman, oil on canvas, 2004, by Nikola Milanović">
+          </a>
+          <figcaption><span class="title">superman</span> <span class="meta">oil on canvas, 160 × 130 cm, 2004</span></figcaption>
+        </figure>
+        <figure class="work">
+          <a href="images/works/serbian-matrix.jpg" class="work-link" data-title="serbian matrix 1 &amp; 2" data-caption="oil on canvas, 140 × 140 cm and 140 × 120 cm, 2004">
+            <img src="images/works/serbian-matrix.jpg" width="1274" height="683" loading="lazy" decoding="async"
+                 alt="serbian matrix 1 &amp; 2, oil on canvas, 2004, by Nikola Milanović">
+          </a>
+          <figcaption><span class="title">serbian matrix 1 &amp; 2</span> <span class="meta">oil on canvas, 140 × 140 cm and 140 × 120 cm, 2004</span></figcaption>
+        </figure>
+        <figure class="work">
+          <a href="images/works/autumn-winter.jpg" class="work-link" data-title="autumn-winter" data-caption="oil on canvas, 120 × 100 cm, 2003">
+            <img src="images/works/autumn-winter.jpg" width="888" height="683" loading="lazy" decoding="async"
+                 alt="autumn-winter, oil on canvas, 2003, by Nikola Milanović">
+          </a>
+          <figcaption><span class="title">autumn-winter</span> <span class="meta">oil on canvas, 120 × 100 cm, 2003</span></figcaption>
+        </figure>
+        <figure class="work">
+          <a href="images/works/kill-the-flu.jpg" class="work-link" data-title="kill the flu" data-caption="oil on canvas, 150 × 30 cm, 2003">
+            <img src="images/works/kill-the-flu.jpg" width="137" height="683" loading="lazy" decoding="async"
+                 alt="kill the flu, oil on canvas, 2003, by Nikola Milanović">
+          </a>
+          <figcaption><span class="title">kill the flu</span> <span class="meta">oil on canvas, 150 × 30 cm, 2003</span></figcaption>
+        </figure>
+        <figure class="work">
+          <a href="images/works/on-the-grass.jpg" class="work-link" data-title="on the grass" data-caption="oil on canvas, 147 × 99 cm, 2003">
+            <img src="images/works/on-the-grass.jpg" width="460" height="680" loading="lazy" decoding="async"
+                 alt="on the grass, oil on canvas, 2003, by Nikola Milanović">
+          </a>
+          <figcaption><span class="title">on the grass</span> <span class="meta">oil on canvas, 147 × 99 cm, 2003</span></figcaption>
+        </figure>
+        <figure class="work">
+          <a href="images/works/love.jpg" class="work-link" data-title="love" data-caption="oil on canvas, 160 × 130 cm, 2003">
+            <img src="images/works/love.jpg" width="841" height="683" loading="lazy" decoding="async"
+                 alt="love, oil on canvas, 2003, by Nikola Milanović">
+          </a>
+          <figcaption><span class="title">love</span> <span class="meta">oil on canvas, 160 × 130 cm, 2003</span></figcaption>
+        </figure>
+        <figure class="work">
+          <a href="images/works/lying.jpg" class="work-link" data-title="lying" data-caption="oil on canvas, 240 × 88 cm, 2003">
+            <img src="images/works/lying.jpg" width="1000" height="375" loading="lazy" decoding="async"
+                 alt="lying, oil on canvas, 2003, by Nikola Milanović">
+          </a>
+          <figcaption><span class="title">lying</span> <span class="meta">oil on canvas, 240 × 88 cm, 2003</span></figcaption>
+        </figure>
+      </div>
+    </section>
 
-// SETTINGS-START
-const S = {
-  turnLimit: 13,
-  turnDrag: 0.25,
-  glide: 170,
-  moveSpeed: 1,
-  sideTravel: 0.35,
-  roomAround: 1,
-  zoomGlide: 510,
-  zoomStep: 0.001,
-  zoomClosest: 1.7,
-  startTurn: 4,
-  startTilt: 8,
-  startZoom: 0.53,
-  startX: 0.08,
-  startY: -0.24,
-};
-// SETTINGS-END
-let TURN = THREE.MathUtils.degToRad(S.turnLimit);   // how far the view can rotate, each way
-const SKY = 0.985, GROUND = 0.862;           // SKY is the white of the mist
-const MIST_FROM = 0, MIST_TO = 260;          // ground fades into mist between these distances from the building
+    <section class="works" id="paper" aria-labelledby="paper-h">
+      <div class="section-head">
+        <h2 id="paper-h">Works on paper</h2>
+        <p>Chalk and acrylic on paper, 1999–2002, many at large scale.</p>
+      </div>
+      <div class="grid">
+        <figure class="work">
+          <a href="images/works/rest.jpg" class="work-link" data-title="rest" data-caption="acrylic on paper, 240 × 179 cm, 2002">
+            <img src="images/works/rest.jpg" width="904" height="683" loading="lazy" decoding="async"
+                 alt="rest, acrylic on paper, 2002, by Nikola Milanović">
+          </a>
+          <figcaption><span class="title">rest</span> <span class="meta">acrylic on paper, 240 × 179 cm, 2002</span></figcaption>
+        </figure>
+        <figure class="work">
+          <a href="images/works/carpet.jpg" class="work-link" data-title="carpet" data-caption="acrylic on paper, 240 × 179 cm, 2002">
+            <img src="images/works/carpet.jpg" width="520" height="683" loading="lazy" decoding="async"
+                 alt="carpet, acrylic on paper, 2002, by Nikola Milanović">
+          </a>
+          <figcaption><span class="title">carpet</span> <span class="meta">acrylic on paper, 240 × 179 cm, 2002</span></figcaption>
+        </figure>
+        <figure class="work">
+          <a href="images/works/ostoja.jpg" class="work-link" data-title="Ostoja" data-caption="acrylic on paper, 240 × 179 cm, 2002">
+            <img src="images/works/ostoja.jpg" width="512" height="683" loading="lazy" decoding="async"
+                 alt="Ostoja, acrylic on paper, 2002, by Nikola Milanović">
+          </a>
+          <figcaption><span class="title">Ostoja</span> <span class="meta">acrylic on paper, 240 × 179 cm, 2002</span></figcaption>
+        </figure>
+        <figure class="work">
+          <a href="images/works/mina.jpg" class="work-link" data-title="Mina" data-caption="chalk on paper, 240 × 179 cm, 2001">
+            <img src="images/works/mina.jpg" width="878" height="683" loading="lazy" decoding="async"
+                 alt="Mina, chalk on paper, 2001, by Nikola Milanović">
+          </a>
+          <figcaption><span class="title">Mina</span> <span class="meta">chalk on paper, 240 × 179 cm, 2001</span></figcaption>
+        </figure>
+        <figure class="work">
+          <a href="images/works/kosta.jpg" class="work-link" data-title="Kosta" data-caption="chalk on paper, 121 × 99 cm, 2000">
+            <img src="images/works/kosta.jpg" width="506" height="683" loading="lazy" decoding="async"
+                 alt="Kosta, chalk on paper, 2000, by Nikola Milanović">
+          </a>
+          <figcaption><span class="title">Kosta</span> <span class="meta">chalk on paper, 121 × 99 cm, 2000</span></figcaption>
+        </figure>
+        <figure class="work">
+          <a href="images/works/vatroslav.jpg" class="work-link" data-title="Vatroslav" data-caption="chalk on paper, 174 × 124 cm, 2000">
+            <img src="images/works/vatroslav.jpg" width="471" height="683" loading="lazy" decoding="async"
+                 alt="Vatroslav, chalk on paper, 2000, by Nikola Milanović">
+          </a>
+          <figcaption><span class="title">Vatroslav</span> <span class="meta">chalk on paper, 174 × 124 cm, 2000</span></figcaption>
+        </figure>
+        <figure class="work">
+          <a href="images/works/checkmate.jpg" class="work-link" data-title="checkmate" data-caption="chalk on paper, 140 × 140 cm, 1999">
+            <img src="images/works/checkmate-800.jpg" width="777" height="800" loading="lazy" decoding="async"
+                 alt="checkmate, chalk on paper, 1999, by Nikola Milanović">
+          </a>
+          <figcaption><span class="title">checkmate</span> <span class="meta">chalk on paper, 140 × 140 cm, 1999</span></figcaption>
+        </figure>
+        <figure class="work">
+          <a href="images/works/nada.jpg" class="work-link" data-title="Nada" data-caption="chalk on paper, 140 × 140 cm, 1999">
+            <img src="images/works/nada.jpg" width="706" height="683" loading="lazy" decoding="async"
+                 alt="Nada, chalk on paper, 1999, by Nikola Milanović">
+          </a>
+          <figcaption><span class="title">Nada</span> <span class="meta">chalk on paper, 140 × 140 cm, 1999</span></figcaption>
+        </figure>
+        <figure class="work">
+          <a href="images/works/yellow.jpg" class="work-link" data-title="yellow" data-caption="chalk on paper, 131 × 99 cm, 1999">
+            <img src="images/works/yellow.jpg" width="520" height="683" loading="lazy" decoding="async"
+                 alt="yellow, chalk on paper, 1999, by Nikola Milanović">
+          </a>
+          <figcaption><span class="title">yellow</span> <span class="meta">chalk on paper, 131 × 99 cm, 1999</span></figcaption>
+        </figure>
+      </div>
+    </section>
 
-// Light and shadows are already inside the textures (baked in Blender), so nothing here is lit.
-// This adds the render's old-photo finish: lifted blacks and fine grain.
-const PHOTO = `
-  float grain(vec2 p) {
-    p = floor(p);
-    float a = fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
-    float b = fract(sin(dot(p, vec2(39.3468, 11.135))) * 24634.6345);
-    return (a + b - 1.0) * 0.0462;   // strength of the grain
-  }
-  vec3 photo(vec3 c) { return 0.035 + c * 0.945 + grain(gl_FragCoord.xy); }
-`;
+    <section class="text" id="statement" aria-labelledby="statement-h">
+      <h2 id="statement-h">Statement</h2>
+      <p class="series">From the current series, <em>We live our predictions</em></p>
+      <p>The ego, insecure and afraid for itself, tries to foresee and prepare for what it can find in what it remembers; everything else is discarded as unreal and moves into the future moment — into prediction, prognosis, probability. We try to alter the prediction, to raise or lower the probability. We wait for, and foresee, a future projection.</p>
+      <p>The series of paintings I have begun treats the human being as a screen for projection. The shape of the body, its posture, distort what is projected, as an attempt to influence the probability of what was predicted. The image projected onto the body represents the ego: how we think, or wish, others see us.</p>
+      <p>I believe a work of art should stand in contrast to what we project as reality. The presence of the unexpected, the improbable, should remind us of what we ignore and what we reject.</p>
+    </section>
 
-const status = document.getElementById('status');
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-document.body.appendChild(renderer.domElement);
-const anisotropy = renderer.capabilities.getMaxAnisotropy();
+    <section class="text about" id="about" aria-labelledby="about-h">
+      <h2 id="about-h">About</h2>
+      <div class="about-body">
+        <img src="images/site/nikola-milanovic.jpg" width="306" height="343" alt="Portrait of Nikola Milanović" loading="lazy">
+        <div>
+          <p>Nikola Milanović, born in 1977, is a painter based in Belgrade who works under the name nikoJart. He grew up surrounded by art and psychology — his father a sculptor, his mother a psychologist — and from a young age has questioned our perception of reality.</p>
+          <p>He studied at the Faculty of Fine Arts in Belgrade from 2000 to 2005: first in the class of Marija Dragojlović, then in the class of Professor Zoran Vuković and assistant Zoran Dimovski. His work has been shown in group exhibitions, from rented flats, taverns and cafés to galleries. From 2014 to 2019 he ran the NikoJart school of drawing and painting.</p>
+          <p>He works in oil on canvas and in chalk and acrylic on paper, often at large scale. The human figure is his constant subject.</p>
+        </div>
+      </div>
+    </section>
 
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(24, 1, 1, 5000);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
-controls.screenSpacePanning = true;
-controls.minAzimuthAngle = -TURN;
-controls.maxAzimuthAngle = TURN;
-controls.minPolarAngle = Math.PI / 2 - TURN;
-controls.maxPolarAngle = Math.PI / 2 + TURN;
+    <section class="text contact" id="contact" aria-labelledby="contact-h">
+      <h2 id="contact-h">Contact</h2>
+      <p>Original works and commissions are available by enquiry. Please write with the title of the work you are interested in, or a short description of the commission.</p>
+      <p class="email"><a href="mailto:nikojart@gmail.com">nikojart@gmail.com</a></p>
+      <ul class="social">
+          <li><a href="https://www.instagram.com/nikojart.paintings/" rel="me noopener" target="_blank">Instagram</a></li>
+          <li><a href="https://www.facebook.com/profile.php?id=61595013456797" rel="me noopener" target="_blank">Facebook</a></li>
+          <li><a href="https://www.pinterest.com/nikolamilanovicnikojart/" rel="me noopener" target="_blank">Pinterest</a></li>
+          <li><a href="https://www.threads.com/@nikojart.paintings" rel="me noopener" target="_blank">Threads</a></li>
+          <li><a href="https://www.tiktok.com/@nikojart" rel="me noopener" target="_blank">TikTok</a></li>
+          <li><a href="https://x.com/nikojartart" rel="me noopener" target="_blank">X</a></li>
+          <li><a href="https://www.linkedin.com/in/nikola-milanovic-5652b8442/" rel="me noopener" target="_blank">LinkedIn</a></li>
+      </ul>
+    </section>
+  </main>
 
-// Left drag (or one finger) turns the view; whatever goes past the turn limit moves the page instead.
-controls.enableRotate = false;               // the drag below replaces OrbitControls' own rotation
-const fingers = new Set();
-let drag = null;
-const glide = { x: 0, y: 0 };   // dragged pixels not yet shown; eased out frame by frame
-renderer.domElement.addEventListener('pointerdown', e => {
-  fingers.add(e.pointerId);
-  const plain = e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey;   // with a key: OrbitControls pans
-  drag = plain && fingers.size === 1 ? { x: e.clientX, y: e.clientY } : null;
-  glide.x = glide.y = 0;                     // a new press stops the glide
-});
-for (const type of ['pointerup', 'pointercancel']) {
-  addEventListener(type, e => { fingers.delete(e.pointerId); drag = null; });
-}
-addEventListener('pointermove', e => {
-  if (!drag) return;
-  glide.x += e.clientX - drag.x;
-  glide.y += e.clientY - drag.y;
-  drag = { x: e.clientX, y: e.clientY };
-});
-function applyDrag(dx, dy) {
-  const perPixel = TURN / (renderer.domElement.clientHeight * S.turnDrag);   // drag length that reaches the limit
-  const offset = camera.position.clone().sub(controls.target);
-  const s = new THREE.Spherical().setFromVector3(offset);
-  // turning slows down towards the limit, so it hands over to moving without a jolt
-  const soft = (angle, step) => {
-    const slow = angle * step > 0 ? 1 - Math.min(1, (angle / TURN) ** 2) : 1;
-    return THREE.MathUtils.clamp(angle + step * slow, -TURN, TURN);
-  };
-  const theta = soft(s.theta, -dx * perPixel);
-  const phi = Math.PI / 2 + soft(s.phi - Math.PI / 2, -dy * perPixel);
-  // pixels the rotation could not use
-  const restX = dx - (s.theta - theta) / perPixel;
-  const restY = dy - (s.phi - phi) / perPixel;
-  s.theta = theta;
-  s.phi = phi;
-  camera.position.copy(controls.target).add(offset.setFromSpherical(s));
-  camera.lookAt(controls.target);
-  camera.updateMatrixWorld();
-  const unit = 2 * s.radius * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / renderer.domElement.clientHeight;
-  const move = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).multiplyScalar(-restX * unit * S.moveSpeed)
-    .addScaledVector(new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1), restY * unit * S.moveSpeed);
-  camera.position.add(move);
-  controls.target.add(move);
-}
-// mouse wheel: collected here and eased the same way (pinch still goes to OrbitControls)
-let zoom = 0;
-addEventListener('wheel', e => {
-  if (e.target !== renderer.domElement) return;
-  e.preventDefault();
-  e.stopImmediatePropagation();
-  zoom += e.deltaY * (e.deltaMode === 1 ? 16 : 1);
-}, { capture: true, passive: false });
-function applyZoom(part) {
-  if (Math.abs(zoom) < 0.05) return;
-  const offset = camera.position.clone().sub(controls.target);
-  const wanted = offset.length() * Math.exp(zoom * part * S.zoomStep);
-  offset.setLength(THREE.MathUtils.clamp(wanted, controls.minDistance, controls.maxDistance));
-  camera.position.copy(controls.target).add(offset);
-  zoom -= zoom * part;
-}
-// same feel at 60 or 120 frames a second
-let last = performance.now();
-function ease() {
-  const now = performance.now();
-  const dt = now - last;
-  const part = 1 - Math.exp(-dt / S.glide);   // bigger number = longer glide
-  last = now;
-  applyZoom(1 - Math.exp(-dt / S.zoomGlide));       // zoom glides longer than dragging
-  if (Math.abs(glide.x) + Math.abs(glide.y) < 0.05) return;
-  applyDrag(glide.x * part, glide.y * part);
-  glide.x -= glide.x * part;
-  glide.y -= glide.y * part;
-}
+  <footer class="site-footer">
+    <p>© 2026 Nikola Milanović. All works © the artist; images may not be reproduced without permission.</p>
+  </footer>
 
-const building = new THREE.Group();
-scene.add(building);
+  <dialog class="lightbox" aria-label="Artwork viewer">
+    <button class="lb-close" type="button" aria-label="Close">×</button>
+    <button class="lb-prev" type="button" aria-label="Previous work">‹</button>
+    <figure>
+      <img alt="">
+      <figcaption><span class="title"></span> <span class="meta"></span></figcaption>
+    </figure>
+    <button class="lb-next" type="button" aria-label="Next work">›</button>
+  </dialog>
 
-// a flat grey with grain, for the sky and the open ground
-function flat(value, vertexShader, extra) {
-  return new THREE.ShaderMaterial({
-    vertexShader,
-    fragmentShader: `${PHOTO} void main() { gl_FragColor = vec4(photo(vec3(${value})), 1.0); }`,
-    ...extra,
-  });
-}
-const sky = new THREE.Mesh(new THREE.PlaneGeometry(2, 2),
-  flat(SKY, 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }', { depthTest: false, depthWrite: false }));
-sky.frustumCulled = false;
-sky.renderOrder = -1;
-scene.add(sky);
-
-function baked(map) {
-  map.anisotropy = anisotropy;
-  const m = new THREE.MeshBasicMaterial({ map });
-  m.onBeforeCompile = shader => {
-    shader.fragmentShader = shader.fragmentShader
-      .replace('void main() {', PHOTO + 'void main() {')
-      .replace('#include <colorspace_fragment>', '#include <colorspace_fragment>\n gl_FragColor.rgb = photo(gl_FragColor.rgb);');
-  };
-  return m;
-}
-
-const paintings = [];   // clickable painting meshes
-
-function prepare(root) {
-  root.traverse(o => {
-    if (!o.isMesh) return;
-    const name = o.material.name;
-    const map = o.material.map || o.material.emissiveMap;
-    if (name.startsWith('Shadow')) {
-      // ground shadow: multiplied over the ground, so shadows of several rooms add up
-      o.material = new THREE.MeshBasicMaterial({
-        map, transparent: true, depthWrite: false,
-        blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.ZeroFactor,
-      });
-      o.userData.isShadow = true;
-    } else if (name.includes('Painting')) {
-      // paintings are shown in their true colours: no grain, no lifted blacks
-      const info = PAINTINGS[o.name.replace(/^web_/, '')];
-      // a room file without its picture inside gets it from paintings/
-      const picture = map || (info && new THREE.TextureLoader().load(info.image, t => { t.needsUpdate = true; }));
-      if (picture && !map) { picture.flipY = false; picture.colorSpace = THREE.SRGBColorSpace; }
-      if (picture) picture.anisotropy = anisotropy;
-      o.material = new THREE.MeshBasicMaterial({ map: picture || null, side: THREE.DoubleSide });
-      if (info) { o.userData.painting = info; paintings.push(o); }
-    } else {
-      o.material = baked(map);
-    }
-  });
-}
-
-function bounds() {
-  const box = new THREE.Box3();
-  building.traverse(o => { if (o.isMesh && !o.userData.isShadow) box.expandByObject(o); });
-  return box;
-}
-
-let limits = null;         // area the view may move over
-
-// how far the view may turn, zoom and move
-function setLimits() {
-  TURN = THREE.MathUtils.degToRad(S.turnLimit);
-  controls.minAzimuthAngle = -TURN;
-  controls.maxAzimuthAngle = TURN;
-  controls.minPolarAngle = Math.PI / 2 - TURN;
-  controls.maxPolarAngle = Math.PI / 2 + TURN;
-  controls.panSpeed = S.moveSpeed;
-  const box = bounds();
-  const size = box.getSize(new THREE.Vector3());
-  const center = box.getCenter(new THREE.Vector3());
-  const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  // the whole building always fits: its width decides on narrow screens, its height on wide ones
-  const fit = Math.max(size.y / (2 * t), size.x / (2 * t * camera.aspect));
-  const distance = fit * S.roomAround + size.z / 2;
-  limits = box.clone().expandByVector(size.clone().multiplyScalar((S.roomAround - 1) / 2));
-  controls.minDistance = (fit * 1.3 + size.z / 2) * 0.25 / S.zoomClosest;
-  controls.maxDistance = distance;
-  return { size, center, distance };
-}
-
-// where the camera is when the page opens
-function frame() {
-  const { size, center, distance } = setLimits();
-  glide.x = glide.y = zoom = 0;
-  controls.target.set(center.x + size.x * S.startX, center.y + size.y * S.startY, center.z);
-  const rad = v => THREE.MathUtils.clamp(THREE.MathUtils.degToRad(v), -TURN, TURN);
-  camera.position.setFromSphericalCoords(distance * S.startZoom, Math.PI / 2 - rad(S.startTilt), rad(S.startTurn))
-    .add(controls.target);
-  controls.update();
-}
-
-// moving is held to the same area as the furthest view
-function keepInside() {
-  if (!limits) return;
-  const half = camera.position.distanceTo(controls.target) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  for (const [axis, reach] of [['x', half * camera.aspect], ['y', half]]) {
-    const mid = (limits.min[axis] + limits.max[axis]) / 2;
-    // left-right always has some travel, so the end rooms can be brought towards the middle
-    const free = axis === 'x' ? (limits.max.x - limits.min.x) * S.sideTravel : 0;
-    const low = Math.min(limits.min[axis] + reach, mid - free);
-    const high = Math.max(limits.max[axis] - reach, mid + free);
-    const at = controls.target[axis];
-    // up-down: when everything fits, stay centred
-    const to = axis === 'y' && limits.min.y + reach > limits.max.y - reach ? mid : THREE.MathUtils.clamp(at, low, high);
-    controls.target[axis] = to;
-    camera.position[axis] += to - at;
-  }
-  // moving a turned view must not creep nearer to or further from the building
-  const z = (limits.min.z + limits.max.z) / 2;
-  camera.position.z += z - controls.target.z;
-  controls.target.z = z;
-}
-
-function addGround() {
-  const box = bounds();
-  // open ground that turns into drifting white mist away from the building
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.ShaderMaterial({
-    uniforms: {
-      low: { value: new THREE.Vector2(box.min.x, box.min.z) },
-      high: { value: new THREE.Vector2(box.max.x, box.max.z) },
-    },
-    vertexShader: `varying vec2 at;
-      void main() {
-        vec4 world = modelMatrix * vec4(position, 1.0);
-        at = world.xz;
-        gl_Position = projectionMatrix * viewMatrix * world;
-      }`,
-    fragmentShader: `${PHOTO}
-      uniform vec2 low, high;
-      varying vec2 at;
-      float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-      float cloud(vec2 p) {
-        vec2 i = floor(p), f = fract(p);
-        f = f * f * (3.0 - 2.0 * f);
-        return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-      }
-      void main() {
-        float away = length(max(max(low - at, at - high), 0.0));
-        float puffs = cloud(at / 90.0) * 0.65 + cloud(at / 35.0) * 0.35 - 0.5;
-        float mist = smoothstep(float(${MIST_FROM}), float(${MIST_TO}), away + puffs * 170.0);
-        gl_FragColor = vec4(photo(vec3(mix(${GROUND}, ${SKY}, mist))), 1.0);
-      }`,
-  }));
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.y = box.min.y - 0.05;
-  scene.add(ground);
-}
-
-function resize() {
-  renderer.setSize(innerWidth, innerHeight);
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
-  if (building.children.length) frame();
-}
-addEventListener('resize', resize);
-resize();
-
-const loader = new GLTFLoader();
-const results = await Promise.allSettled(ROOMS.map(url => loader.loadAsync(url)));
-const failed = [];
-results.forEach((r, i) => {
-  if (r.status === 'fulfilled') { prepare(r.value.scene); building.add(r.value.scene); }
-  else { failed.push(ROOMS[i]); console.error(ROOMS[i], r.reason); }
-});
-
-if (building.children.length) { frame(); addGround(); }
-status.textContent = failed.length
-  ? `Could not load ${failed.join(', ')}. Open this page through a web server, not as a file.`
-  : '';
-
-// ---- click a painting to see it full size, with its name, technique and dimensions ----
-const view = document.getElementById('view');
-const viewImg = view.querySelector('img');
-const raycaster = new THREE.Raycaster();
-const pointer = new THREE.Vector2();
-
-function paintingAt(e) {
-  const r = renderer.domElement.getBoundingClientRect();
-  pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-  raycaster.setFromCamera(pointer, camera);
-  const hit = raycaster.intersectObjects(building.children, true).find(h => !h.object.userData.isShadow);
-  return hit && hit.object.userData.painting;   // only if the painting is the first thing in the way
-}
-
-function openView(p) {
-  viewImg.src = p.image;
-  viewImg.alt = `"${p.title}", ${p.technique}, ${p.size}, ${p.year}`;
-  view.querySelector('.title').textContent = `"${p.title}"`;
-  view.querySelector('.details').textContent = `${p.technique} · ${p.size} · ${p.year}`;
-  view.classList.add('open');
-  view.querySelector('button').focus();
-}
-function closeView() { view.classList.remove('open'); viewImg.removeAttribute('src'); }
-
-view.addEventListener('click', closeView);
-addEventListener('keydown', e => { if (e.key === 'Escape') closeView(); });
-
-// a click, not the end of a pan or rotate
-let down = null;
-renderer.domElement.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
-// open on 'click', not 'pointerup': on a phone the click that follows would land on the full view and close it
-renderer.domElement.addEventListener('click', e => {
-  if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12) return;   // fingers wobble a little
-  const p = paintingAt(e);
-  if (p) openView(p);
-});
-renderer.domElement.addEventListener('pointermove', e => {
-  if (e.buttons) return;
-  renderer.domElement.style.cursor = paintingAt(e) ? 'pointer' : '';
-});
-
-renderer.setAnimationLoop(() => { ease(); controls.update(); keepInside(); renderer.render(scene, camera); });
-window.viewer = { building, camera, controls };
-
-// temporary adjustment panel: open the page with ?settings (delete tune.js and this line when done)
-if (new URLSearchParams(location.search).has('settings')) import('./tune.js').then(m => m.open(S, { frame, setLimits }));
-</script>
+  <script src="js/main.js" defer></script>
 </body>
 </html>
